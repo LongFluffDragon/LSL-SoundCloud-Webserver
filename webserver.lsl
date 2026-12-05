@@ -5,9 +5,12 @@ string srv_url; // URL returned by llRequestURL, or an error code
 string cfg_id = ""; // config webpage session id
 integer last_cfg_time; // last activity from config webpage
 
-// the initial player webpage. has to use XHTML to bypass restrictions on serving HTML to non-embedded clients
-// the page templates, css, ect are created by musicplayer-injector.js
-// musicplayer-main.js contains the page code
+/*
+    the initial player webpage. has to use XHTML to bypass restrictions on serving HTML to non-embedded clients
+    the page templates, css, ect are created by musicplayer-injector.js
+    musicplayer-main.js contains the page code
+    has to be HTTPS for youtube API to work
+*/
 string html = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>
 <!DOCTYPE html PUBLIC \"XHTML 1.0 Strict//EN\" \"DTD/xhtml1-strict.dtd\">
 <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"en\" lang=\"en\">
@@ -59,7 +62,8 @@ integer shutoff_period = 600; // the time before shutoff occurs automatically
 string saving_playlist; // name of current playlist data being received to save to LSD
 list saving_playlist_data; // randomness value + all track IDs, received from the config page
 
-list reserved_lsdk = ["playlists", "current_playlist", "admins", "state", "ma-config"]; // keys to never delete from linkset data when cleaning, doubles as constants
+// keys to never delete from linkset data when cleaning, doubles as constants
+list reserved_lsdk = ["playlists", "current_playlist", "admins", "state", "ma-config"];
 
 // config/user data
 list admins; // strides of [str key, str name, int accesslevel]
@@ -67,12 +71,12 @@ list admins; // strides of [str key, str name, int accesslevel]
 // admin config request temp data
 list rq_key_name; // [http request handle, key dataserver request, name dataserver request]
 
-// no touch
+// where on the linkset to display the webpage
 integer media_link = LINK_THIS;
 integer media_face = 3;
 
+// some constant strings used in multiple places
 string SEP = " "; // Unicode Character 8200 (U+2008) 0xE2 0x80 0x88, separator for serialized data
-
 string OOS = "Error: no storage remaining to write playlist\n";
 string ERR400 = "Invalid or unknown request";
 
@@ -110,14 +114,11 @@ SetPlayerState(integer s) // enable or disable autoplay, then updates media stat
 
 SetMedia(integer verbose)
 {
-    //manual_state = !!llGetListLength(manual_queue); // double boolean inversion to get 0 or 1 value
     end_time = 0; // force a track refresh on next request
     llClearLinkMedia(media_link, media_face);
-   
-    if(TRUE)return; 
     
-    llSleep(1);
-    integer s = (autoplay_state | manual_state) & is_anyone_home;
+    llSleep(1); // delay to give clients time to notice something changed, so media refreshes
+    integer s = (autoplay_state | manual_state) & is_anyone_home; // is it turned on and is anyone around to hear it?
     llOwnerSay(llList2CSV([autoplay_state, manual_state, is_anyone_home, s, media_state]));
     
     if (s != media_state && verbose)
@@ -140,6 +141,7 @@ SetMedia(integer verbose)
     }
 }
 
+// Gets stored playlists from linkset data and parses them
 LoadPlaylists()
 {
     playlists = llParseString2List(llLinksetDataRead(llList2String(reserved_lsdk, 0)), [SEP], []); // get "playlists"
@@ -156,12 +158,11 @@ LoadPlaylists()
     {
         if (current_playlist == "" || !~ llListFindList(playlists, [current_playlist])) // if invalid, use first loaded playlist
             current_playlist = llList2String(playlists, 0);
-
-        //ReadCurrentPlaylist();
     }
     CleanupLinksetData();
 }
 
+// writes playlist data to LSD key 'playlists'
 WritePlaylists()
 {
     llLinksetDataWrite(llList2String(reserved_lsdk, 0), llDumpList2String(playlists, SEP));
@@ -179,7 +180,7 @@ QueueCurrentPlaylist()
     pl_id_buf = [];
 }
 
-// reads a playlist from linksetdata into the pl_xx_buf variables
+// reads a specific playlist from linksetdata into the playlist buffer variables
 ReadPlaylist(string id, integer shuf)
 {
     pl_id_buf = llParseString2List(llLinksetDataRead(id), [SEP], []); // randomness value + track IDs
@@ -251,7 +252,8 @@ NextTrack()
     
     TrackFromQueue(); // select a new future track
     
-    cache_track_reply = llDumpList2String ( // this is what gets sent to the player webpage
+    // this is what gets sent to the musicplayer webpage, build it now and store it
+    cache_track_reply = llDumpList2String (
     [
         current_track_uri,
         start_time,
@@ -266,7 +268,6 @@ NextTrack()
     ], SEP);
     
     if (DBG) llOwnerSay("Tracks changed; current=" + current_track_uri + ", future=" + future_track_uri); 
-    //llSetText("FreeMem=" + (string)llGetFreeMemory(), <1,1,1>, 1.0);
 }
 
 // Gets the next track from the manual or autoplay queues, shuffles autoplay as needed
@@ -280,13 +281,14 @@ TrackFromQueue()
         end_time = t; // pretend the last track just ended now, if there is no prior state
         
     llOwnerSay("manual_queue=" + llList2CSV(manual_queue));
+    
+    // determine what track to play next 
     if (manual_queue) // tracks added by message from the assistant script via AddTracksToQueue
     {
         next = llList2String(manual_queue, 0);
         if (DBG) llOwnerSay("Future track id from manual queue: " + next);
         manual_queue = llDeleteSubList(manual_queue, 0, 0);
     }
-    
     else if (autoplay_state)
     {
         if (auto_queue == []) // the autoplay queue is empty; read from the current playlist
@@ -300,6 +302,7 @@ TrackFromQueue()
         auto_queue = llDeleteSubList(auto_queue, 0, 0);
     }
     
+    // play the next track if there is one
     if (next)
     {
         list track_data = llParseStringKeepNulls(llLinksetDataRead(next), [SEP], []);
@@ -313,7 +316,7 @@ TrackFromQueue()
     }
     
     else
-        future_track_id = next; // empty, indicates error or finished
+        future_track_id = next; // next = "", indicates error or finished
 }
 
 
@@ -348,34 +351,33 @@ AddTracksToQueue(list tracks, integer urgent)
     if (end_time < t)
         end_time = t;
     
-   
-    
     llOwnerSay("DEBUG manual queue = " + llList2CSV(manual_queue));
 }
 
+// change the active playlist by index number and refresh the embedded player
+// new playlist data will be loaded when a client makes a request
 ChangePlaylist(integer pli)
 {
     string new = llList2String(playlists, pli);
     if(new == current_playlist)
         return;
     current_playlist = new;
-    //playlist_remaining_range = -1;
-    auto_queue = manual_queue = [];
+    auto_queue = manual_queue = []; // clear any manually queued stuff
     manual_state = FALSE;
     llLinksetDataWrite(llList2String(reserved_lsdk, 1), current_playlist); // save current playlist
     llSay(0, "Changing playlist to " + current_playlist);
     SetMedia(FALSE);
 }
 
-// get all LSD keys, search to find out what ones are useful data, and delete any unknown/useless ones
+// get all LSD keys, search to find out what ones are useful data, and delete any remaining unknown/useless ones
 // called when saving a playlist from the web UI, or on load
 CleanupLinksetData()
 {
-    list keys = llLinksetDataListKeys(0, -1);
-    integer i;
+    list keys = llLinksetDataListKeys(0, -1); // all stored linkset data keys
+    integer i; // key search result index
     
     integer n = llGetListLength(reserved_lsdk);
-    while (~--n) // remove all keys in reserved_lsdk
+    while (~--n) // remove all reserved_lsdk keys from results so their data is not touched
     {
         i = llListFindList(keys, llList2List(reserved_lsdk, n, n));
         if (~i)
@@ -383,14 +385,13 @@ CleanupLinksetData()
     }
     
     n = llGetListLength(playlists);
-    while (~--n) // remove all playlist keys
+    while (~--n) // reverse iterate all playlists
     {
         string pl = llList2String(playlists, n);
         i = llListFindList(keys, [pl]);
-        if (~i)
+        if (~i) // is this supposed playlist in the linkset data?
         {
-            //llOwnerSay("Found playlist key " + pl);
-            keys = llDeleteSubList(keys, i, i);
+            keys = llDeleteSubList(keys, i, i); // is a real playlist, remove it from the list
         
             list pl_track_keys = llDeleteSubList(llParseString2List(llLinksetDataRead(pl), [SEP], []), 0, 0);
             integer n2 = llGetListLength(pl_track_keys);
@@ -407,8 +408,9 @@ CleanupLinksetData()
         }
     }
     // remainder should be orphaned tracks no longer used in a playlist + weird garbage data from who knows what
-    if (DBG)llOwnerSay("Stray Keys: " + llList2CSV(keys));
+    if (DBG)llOwnerSay("CleanupLinksetData - Stray Keys: " + llList2CSV(keys));
     
+    // delete data for all keys that were not removed from the list previously
     n = llGetListLength(keys);
     while (~--n)
         llLinksetDataDelete(llList2String(keys, n));
@@ -418,8 +420,11 @@ CleanupLinksetData()
 // called from link messages from the assistant script
 ParseCmd(string m, key k)
 {
-    integer i = llListFindList(admins, [(string)k]);
-    integer admin_lv = llList2Integer(admins, i+2);
+    integer i = llListFindList(admins, [(string)k]); // validates the sender is an admin
+	if (~i)
+		admin_lv = llList2Integer(admins, i+2);
+	else
+		admin_lv = 1;
     if (DBG) llOwnerSay("Admin level: "+(string)admin_lv);
     
     integer ttt;

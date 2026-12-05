@@ -251,6 +251,7 @@ function Btn_AddTrackURL() // triggered by button btn_add_url
 {
 	var track_url = document.getElementById("text_input_url").value;
 	document.getElementById("text_input_url").value = ""; // seemingly cant cache object here, why?
+	console.log("Adding track preview " + track_url + " at " + loaded_track_uri_map.size);
 	AddTrackURL(track_url, loaded_track_uri_map.size, null, 0);
 }
 
@@ -259,7 +260,7 @@ function AddTrackURL(track_url, index, title, volume)
 	if (page_type == "player") // how would this even happen? yikes.
 		return;
 	
-	track_url = Sanitize(track_url); // ampersands in my house.. WHOLETTHEMIN?
+	track_url = Sanitize(track_url); // ampersands in my house.. WHO LET THEM IN?
 	
 	console.log("AddTrackURL " + track_url);
 	var track_id = cyrb53(track_url).substring(0, 8);
@@ -270,7 +271,8 @@ function AddTrackURL(track_url, index, title, volume)
 	
 	// create the preview panel
 	var ihtml = document.getElementById("TMP_sc_track_preview").cloneNode(true).innerHTML;
-	ihtml = ReplaceAll(ihtml, "%title%", track_url);
+	ihtml = ReplaceAll(ihtml, "%url%", track_url);
+	ihtml = ReplaceAll(ihtml, "%title%", title);
 	ihtml = ReplaceAll(ihtml, "%track%", track_id);
 	ihtml = ReplaceAll(ihtml, "%DEL%", unicode_btn[2]);
 	ihtml = ReplaceAll(ihtml, "%UP%", unicode_btn[0]);
@@ -290,6 +292,7 @@ function AddTrackURL(track_url, index, title, volume)
 	track_obj.loaded = false;
 	track_obj.volume = volume;
 	track_obj.edited = "default";
+	track_obj.index = index;
 	var add_to = "preview_iframe_" + track_id;
 	console.log("Added '" + if_id + "' to loaded_track_uri_map, creating iframe in " + add_to);
 	
@@ -409,6 +412,20 @@ function Btn_RenameTrackID(track) // triggered by button "btn_ren_track_%trackid
 		track_obj.edited = "edited";
 		loaded_track_uri_map.set(SC_PREVIEW_IFRAME + track, track_obj);
 	}
+}
+
+function Btn_SetURLTrackID(track) // triggered by button "btn_url_track_%trackid%" in track preview widget
+{
+	var track_obj = loaded_track_uri_map.get(SC_PREVIEW_IFRAME + track);
+	var src_url = window.prompt("Enter the audio/video URL", track_obj.src_url);
+	/*if (src_url != null && src_url.length > 0)
+	{
+		track_obj.src_url = src_url;
+		track_obj.edited = "edited";
+		loaded_track_uri_map.set(SC_PREVIEW_IFRAME + track, track_obj);
+	}*/
+	Btn_RemoveTrackID(track);
+	AddTrackURL(src_url, track_obj.index, track_obj.title, track_obj.volume);
 }
 
 function BuildAdminUserList() // refreshes the config list of users and their level of access
