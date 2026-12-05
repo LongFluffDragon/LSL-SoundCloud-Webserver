@@ -414,7 +414,7 @@ function Btn_RenameTrackID(track) // triggered by button "btn_ren_track_%trackid
 		loaded_track_uri_map.set(SC_PREVIEW_IFRAME + track, track_obj);
 		*/
 		Btn_RemoveTrackID(track);
-		AddTrackURL(src_url, track_obj.index, track_obj.title, track_obj.volume);
+		AddTrackURL(track_obj.src_url, track_obj.index, title, track_obj.volume);
 	}
 	
 }
