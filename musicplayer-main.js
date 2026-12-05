@@ -1454,13 +1454,16 @@ function YTPlayerReady(event)
             event.target.playVideo();
 	*/
 	//console.dir(event.target);
+	console.log("DEBUG dumping loaded_track_uri_map:");
+	console.dir(loaded_track_uri_map);
 	console.log("YTPlayerReady: src = " + event.target.getVideoUrl());
-	console.log("iframe id = " + event.target.getIframe());
+	var ytpid = event.target.getIframe().id;
+	console.log("iframe id = " + ytplid);
 	
 	var ytid = GetYoutubeID(event.target.getVideoUrl());
 	console.log("ytid = " + ytid);
 	
-	var track_obj = loaded_track_uri_map.get(event.target.getIframe());
+	var track_obj = loaded_track_uri_map.get(ytplid);
 	if (track_obj.title.length < 1)
 	{
 		track_obj.title = event.target.videoTitle;
@@ -1496,7 +1499,7 @@ function YTPlayerReady(event)
 		event.target.setVolume(track_obj.volume);
 		track_obj.duration = event.target.getDuration();
 		track_obj.loaded = true;
-		loaded_track_uri_map.set(event.target.getIframe(), track_obj);
+		loaded_track_uri_map.set(ytplid, track_obj);
 	}
 }
 
