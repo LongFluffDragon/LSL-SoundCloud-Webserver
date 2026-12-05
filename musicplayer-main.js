@@ -1457,7 +1457,7 @@ function YTPlayerReady(event)
 	console.log("DEBUG dumping loaded_track_uri_map:");
 	console.dir(loaded_track_uri_map);
 	console.log("YTPlayerReady: src = " + event.target.getVideoUrl());
-	var ytpid = event.target.getIframe().id;
+	var ytplid = event.target.getIframe().id;
 	console.log("iframe id = " + ytplid);
 	
 	var ytid = GetYoutubeID(event.target.getVideoUrl());
