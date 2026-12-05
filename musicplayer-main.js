@@ -260,6 +260,7 @@ function AddTrackURL(track_url, index, title, volume)
 		return;
 	
 	track_url = Sanitize(track_url); // ampersands in my house.. WHO LET THEM IN?
+	title = Sanitize(title);
 	
 	console.log("AddTrackURL " + track_url + " at " + loaded_track_uri_map.size);
 	var track_id = cyrb53(track_url).substring(0, 8);
@@ -270,9 +271,9 @@ function AddTrackURL(track_url, index, title, volume)
 	
 	// create the preview panel
 	var ihtml = document.getElementById("TMP_sc_track_preview").cloneNode(true).innerHTML;
-	ihtml = ReplaceAll(ihtml, "%url%", track_url);
-	ihtml = ReplaceAll(ihtml, "%title%", title);
-	ihtml = ReplaceAll(ihtml, "%track%", track_id);
+	ihtml = ReplaceAll(ihtml, "%URL%", track_url);
+	ihtml = ReplaceAll(ihtml, "%TITLE%", title);
+	ihtml = ReplaceAll(ihtml, "%TRACK%", track_id);
 	ihtml = ReplaceAll(ihtml, "%DEL%", unicode_btn[2]);
 	ihtml = ReplaceAll(ihtml, "%UP%", unicode_btn[0]);
 	ihtml = ReplaceAll(ihtml, "%DWN%", unicode_btn[1]);
@@ -280,6 +281,7 @@ function AddTrackURL(track_url, index, title, volume)
 	ihtml = ReplaceAll(ihtml, "%MIN%", MIN_VOL);
 	ihtml = ReplaceAll(ihtml, "%MAX%", MAX_VOL);
 	ihtml = ReplaceAll(ihtml, "%VOL%", volume);
+	console.dir(ihtml);
 	document.getElementById(SC_PREVIEW_SCROLLBOX).insertAdjacentHTML("beforeend", ihtml);
 	
 	// record the track source and uri object
