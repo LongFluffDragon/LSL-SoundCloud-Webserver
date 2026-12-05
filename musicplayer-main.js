@@ -1403,6 +1403,7 @@ function YT_CreateIframe(id, insert_to)
 		
 		var player = new YT.Player(iframe.id,
 		{
+			referrerPolicy: 'strict-origin-when-cross-origin',
 			height: '390',
 			width: '640',
 			videoId: ytid,
@@ -1411,7 +1412,10 @@ function YT_CreateIframe(id, insert_to)
 				'playsinline': 1, // may as well leave this in to giggle about someone somehow creating a situation where it matters
 				'disablekb': 1,
 				'iv_load_policy': 3,
-				'controls': 1
+				'controls': 1,
+                'origin': window.location.origin,
+				'widget_referrer': window.location.href,
+				'enablejsapi': 1
 			},
 			events:
 			{
