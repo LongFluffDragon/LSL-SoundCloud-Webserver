@@ -1442,15 +1442,25 @@ function YT_CreateIframe(id, insert_to)
 
 function YTPlayerReady(event)
 {
+	/*
 	
+	console.log(\"YTPlayerReady: src = \" + event.target.getVideoUrl());
+            console.log(\"iframe id = \" + event.target.getIframe());
+            
+            //var ytid = GetYoutubeID(event.target.getVideoUrl());
+            //console.log(\"ytid = \" + ytid);
+            
+            console.log(\"Title = \" + event.target.videoTitle);
+            event.target.playVideo();
+	*/
 	//console.dir(event.target);
-	console.log("YTPlayerReady: src = " + event.target.g.src);
-	console.log("iframe id = " + event.target.g.id);
+	console.log("YTPlayerReady: src = " + event.target.getVideoUrl());
+	console.log("iframe id = " + event.target.getIframe());
 	
-	var ytid = GetYoutubeID(event.target.g.src);
+	var ytid = GetYoutubeID(event.target.getVideoUrl());
 	console.log("ytid = " + ytid);
 	
-	var track_obj = loaded_track_uri_map.get(event.target.g.id);
+	var track_obj = loaded_track_uri_map.get(event.target.getIframe());
 	if (track_obj.title.length < 1)
 	{
 		track_obj.title = event.target.videoTitle;
@@ -1486,7 +1496,7 @@ function YTPlayerReady(event)
 		event.target.setVolume(track_obj.volume);
 		track_obj.duration = event.target.getDuration();
 		track_obj.loaded = true;
-		loaded_track_uri_map.set(event.target.g.id, track_obj);
+		loaded_track_uri_map.set(event.target.getIframe(), track_obj);
 	}
 }
 

@@ -11,7 +11,7 @@ integer last_cfg_time; // last activity from config webpage
 string html = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>
 <!DOCTYPE html PUBLIC \"XHTML 1.0 Strict//EN\" \"DTD/xhtml1-strict.dtd\">
 <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"en\" lang=\"en\">
-<head></head><body></body>
+<head><meta name=\"referrer\" content=\"strict-origin-when-cross-origin\"/></head><body></body>
 <script src=\"https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js\"></script>
 <script src=\"https://www.youtube.com/iframe_api\"></script>
 <script src=\"https://w.soundcloud.com/player/api.js\"></script>
@@ -98,7 +98,7 @@ string StoreCheck(integer rembytes) // gets a user-friendly read of the remainin
 RefreshURL()
 {
     llReleaseURL(srv_url);
-    srv_url = llRequestURL();
+    srv_url = llRequestSecureURL();
 }
 
 SetPlayerState(integer s) // enable or disable autoplay, then updates media state
@@ -113,6 +113,9 @@ SetMedia(integer verbose)
     //manual_state = !!llGetListLength(manual_queue); // double boolean inversion to get 0 or 1 value
     end_time = 0; // force a track refresh on next request
     llClearLinkMedia(media_link, media_face);
+   
+    if(TRUE)return; 
+    
     llSleep(1);
     integer s = (autoplay_state | manual_state) & is_anyone_home;
     llOwnerSay(llList2CSV([autoplay_state, manual_state, is_anyone_home, s, media_state]));
@@ -860,7 +863,6 @@ default
                         llOwnerSay(p3 + "=" + temp);
                         if (temp != "")
                         {
-                            llOwnerSay("loading tracks");
                             list tracks = llParseStringKeepNulls(temp, [SEP], []);
                             list payload = ["@"];
                             
@@ -868,7 +870,6 @@ default
                             
                             if (start + 2 > end) // start should be number of received track entries
                             {
-                                llOwnerSay("aaaaaaaaaaaaa");
                                 if (DBG) llOwnerSay("confirming all playlist chunks sent");
                                 llHTTPResponse(rqid, 200, "END");
                                 return;
@@ -887,16 +888,15 @@ default
                                 else
                                     end = start;
                             }
-                            llOwnerSay("sending payload " + llDumpList2String(payload, SEP));
-                            
                             if (DBG) llOwnerSay("playlist chunk = " + llList2CSV(payload));
                             llHTTPResponse(rqid, 200, llDumpList2String(payload, SEP));
                         }
-                        else
-                            llOwnerSay("WTF");
+                        else // found a way to rickroll user-error anyway
+                            llHTTPResponse(rqid, 200, llDumpList2String(["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "Rick Astley - Never Gonna Give You Up"], SEP));
                         
                         
                     }
+                    /*
                     else // old unchunked loading method, prone to sudden decompression
                     {
                         temp = llLinksetDataRead(p3);
@@ -915,7 +915,7 @@ default
                         }
                         else // found a way to rickroll user-error anyway
                             llHTTPResponse(rqid, 200, llDumpList2String(["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "Rick Astley - Never Gonna Give You Up"], SEP));
-                    }
+                    }*/
                 }
                 
                 else if (p2 == "ren") // rename a playlist; /cfg/<sessionID>/ren/<oldName>/<newName>
@@ -978,7 +978,7 @@ default
         if (srv_url == "err" && next_url_try < t) // llRequestURL failed, retrying
         {
             next_url_try = llGetUnixTime()+300;
-            srv_url = llRequestURL();
+            srv_url = llRequestSecureURL();
         }
         CheckNearby();
     }
