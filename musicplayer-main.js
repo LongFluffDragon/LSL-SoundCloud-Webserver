@@ -251,7 +251,6 @@ function Btn_AddTrackURL() // triggered by button btn_add_url
 {
 	var track_url = document.getElementById("text_input_url").value;
 	document.getElementById("text_input_url").value = ""; // seemingly cant cache object here, why?
-	console.log("Adding track preview " + track_url + " at " + loaded_track_uri_map.size);
 	AddTrackURL(track_url, loaded_track_uri_map.size, null, 0);
 }
 
@@ -262,7 +261,7 @@ function AddTrackURL(track_url, index, title, volume)
 	
 	track_url = Sanitize(track_url); // ampersands in my house.. WHO LET THEM IN?
 	
-	console.log("AddTrackURL " + track_url);
+	console.log("AddTrackURL " + track_url + " at " + loaded_track_uri_map.size);
 	var track_id = cyrb53(track_url).substring(0, 8);
 	var if_id = SC_PREVIEW_IFRAME + track_id;
 	
@@ -569,7 +568,7 @@ function LSL_LoadPlaylist_Callback(handle, body)
 	for(var i = 0; i < track_datas.length; i += 3)
 	{
 		console.log("Add preview for track " + track_datas[i] + " title=" + track_datas[i+1] + " VO=" + track_datas[i+2]);
-		AddTrackURL(track_datas[i], i/3, track_datas[i+1], Number(track_datas[i+2]));
+		AddTrackURL(track_datas[i], loaded_track_uri_map.size, track_datas[i+1], Number(track_datas[i+2]));
 	}
 }
 
@@ -603,7 +602,8 @@ function LSL_LoadPlaylistChunk_Callback(handle, body)
 	for(var i = 0; i < track_datas.length; i += 3)
 	{
 		console.log("Add preview for track " + track_datas[i] + " title=" + track_datas[i+1] + " VO=" + track_datas[i+2]);
-		AddTrackURL(track_datas[i], i/3, track_datas[i+1], Number(track_datas[i+2]));
+		// (url, index, title, volume)
+		AddTrackURL(track_datas[i], loaded_track_uri_map.size, track_datas[i+1], Number(track_datas[i+2]));
 	}
 	MakeXHR("", lslServer + "/playlist/" + encodeURI(edit_playlist) + "/chunk/" + loaded_track_uri_map.size, LSL_LoadPlaylistChunk_Callback, "", "GET");
 }
