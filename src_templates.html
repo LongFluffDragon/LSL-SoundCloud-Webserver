@@ -55,13 +55,13 @@
 			<input style="display: inline-flex; align-items: center" class="block_mid" type="range" id="track_vol_%track%" min="%MIN%" max="%MAX%" value="%VOL%" step="1"
 				onchange="Slider_TrackVolume('%track%')"></input>
 		</div>
-		<div class="wtxt" style="display:flex; flex-direction:row">
+		<div style="display:flex; flex-direction:row">
 			<button style="float: left; width: 128px" type="button" class="btntxt" id="btn_ren_track_%track%" onclick="Btn_RenameTrackID('%track%')">Change Title</button>
-			<span style="display: inline-flex; align-items: center">%title%</span>
+			<span class="wtxt" style="display: inline-flex; align-items: center">%title%</span>
 		</div>
-		<div class="wtxt" style="display:flex; flex-direction:row">
+		<div style="display:flex; flex-direction:row">
 			<button style="float: left; width: 128px" type="button" class="btntxt" id="btn_url_track_%track%" onclick="Btn_SetURLTrackID('%track%')">Change URL</button>
-			<span style="display: inline-flex; align-items: center">%url%</span>
+			<span class="wtxt" style="display: inline-flex; align-items: center">%url%</span>
 		</div>
 		<div id="preview_iframe_%track%"></div>
 	</div>
