@@ -405,26 +405,34 @@ function Btn_RenameTrackID(track) // triggered by button "btn_ren_track_%trackid
 {
 	var track_obj = loaded_track_uri_map.get(SC_PREVIEW_IFRAME + track);
 	var title = window.prompt("Enter the title to display", track_obj.title);
+	
 	if (title != null && title.length > 0)
 	{
+		/*
 		track_obj.title = title;
 		track_obj.edited = "edited";
 		loaded_track_uri_map.set(SC_PREVIEW_IFRAME + track, track_obj);
+		*/
+		Btn_RemoveTrackID(track);
+		AddTrackURL(src_url, track_obj.index, track_obj.title, track_obj.volume);
 	}
+	
 }
 
 function Btn_SetURLTrackID(track) // triggered by button "btn_url_track_%trackid%" in track preview widget
 {
 	var track_obj = loaded_track_uri_map.get(SC_PREVIEW_IFRAME + track);
 	var src_url = window.prompt("Enter the audio/video URL", track_obj.src_url);
-	/*if (src_url != null && src_url.length > 0)
+	if (src_url != null && src_url.length > 0)
 	{
+		/*
 		track_obj.src_url = src_url;
 		track_obj.edited = "edited";
 		loaded_track_uri_map.set(SC_PREVIEW_IFRAME + track, track_obj);
-	}*/
-	Btn_RemoveTrackID(track);
-	AddTrackURL(src_url, track_obj.index, track_obj.title, track_obj.volume);
+		*/
+		Btn_RemoveTrackID(track);
+		AddTrackURL(src_url, track_obj.index, track_obj.title, track_obj.volume);
+	}
 }
 
 function BuildAdminUserList() // refreshes the config list of users and their level of access
