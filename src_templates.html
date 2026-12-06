@@ -11,9 +11,9 @@
 				<button type="button" class="btntxt" id="btn_del" onclick="Btn_DelPlaylist()">Delete Playlist</button>
 			</div>
 			<div class="setup">
-				<span class="block_mid">Playlist Shuffle: [Sequence]</span>
+				<span class="block_mid">Playlist Shuffle: Sequence</span>
 				<input class="block_mid" type="range" id="track_randomness" min="0" max="5" value="1" step="1"></input>
-				<span class="block_mid">[Random] </span>
+				<span class="block_mid">Random</span>
 			</div>
 			<div class="setup">Enter Soundcloud/Youtube track URL:</div>
 			<input type="url" id="text_input_url" style="width:360px"></input>
@@ -28,9 +28,6 @@
 </template>
 
 <template id="TMP_sc_player_page">
-	<div id="titlebox" class="titlebox">
-		<marquee id="titlespan" behavior="scroll" direction="left"></marquee>
-	</div>
 	<div class="iconbox">
 		<img id="icon" class="icon" src=""></img>
 		<button type="button" class="overlaybtn" id="btn_play_track" onclick="Btn_Play()">
@@ -38,6 +35,9 @@
 		</button>
 	</div>
 	<div id="client_player_box" class="iframebox">
+	</div>
+	<div id="titlebox" class="titlebox">
+		<marquee id="titlespan" behavior="scroll" direction="left"></marquee>
 	</div>
 </template>
 

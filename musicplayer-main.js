@@ -260,10 +260,10 @@ function AddTrackURL(track_url, index, title, volume)
 		return;
 	
 	track_url = Sanitize(track_url); // ampersands in my house.. WHO LET THEM IN?
-	title = Sanitize(title);
+	title = Sanitize(title); // bruh how
 	
 	console.log("AddTrackURL " + track_url + " at " + loaded_track_uri_map.size);
-	var track_id = cyrb53(track_url).substring(0, 8);
+	var track_id = cyrb53(track_url).substring(0, 8); // you can tell this is vaguely cryptographic because it has a nonsensical name
 	var if_id = SC_PREVIEW_IFRAME + track_id;
 	
 	if (volume == 0 || volume < MIN_VOL || volume > MAX_VOL)
@@ -281,7 +281,7 @@ function AddTrackURL(track_url, index, title, volume)
 	ihtml = ReplaceAll(ihtml, "%MIN%", MIN_VOL);
 	ihtml = ReplaceAll(ihtml, "%MAX%", MAX_VOL);
 	ihtml = ReplaceAll(ihtml, "%VOL%", volume);
-	console.dir(ihtml);
+	//console.dir(ihtml);
 	document.getElementById(SC_PREVIEW_SCROLLBOX).insertAdjacentHTML("beforeend", ihtml);
 	
 	// record the track source and uri object
