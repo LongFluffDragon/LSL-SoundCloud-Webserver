@@ -36,6 +36,7 @@ var main_player_widget_type = ""; // "sc" or "yt"
 var main_player_should_play = true;
 
 var playlist_list; // array of available playlists
+var current_playlist; // index of current player-mode track associated playlist
 var edit_playlist = "Default"; // current playlist being edited
 var edit_playlist_shuffle = 0; // shuffle randomness value of the playerlist being edited in config mode, 0-1
 var edit_lock = false; // prevents editing data during a save/load operation
@@ -187,7 +188,8 @@ function InitPage() // entrypoint for the player
 		
 		console.log("session id is " + session_id);
 		*/
-		LSL_GetNextTrack();
+		LSL_GetPlaylists();
+		//LSL_GetNextTrack();
 		SetPlayLabel();
 	}
 	else if (page_type == "config") // create the config UI and request config data
@@ -526,17 +528,25 @@ function LSL_GetAdmins_Callback(handle, body)
 
 function LSL_GetPlaylists() // requests list of all playlist names
 {
-	if (CheckEditLock())
-		return;
-	edit_lock = true;
+	if (page_type == "config")
+	{
+		if (CheckEditLock())
+			return;
+		edit_lock = true;
+	}
 	MakeXHR("", lslServer + "/playlists", LSL_GetPlaylists_Callback, "", "GET");
 }
 
 function LSL_GetPlaylists_Callback(handle, body)
 {
-	edit_lock = false;
 	playlist_list = body.split(SEP);
-	BuildPlaylistSelect();
+	if (page_type == "config")
+	{
+		edit_lock = false;
+		BuildPlaylistSelect();
+	}
+	else if (page_type == "player")
+		LSL_GetNextTrack();
 }
 
 function LSL_LoadSelectedPlaylist() // called by PlaylistSelectChange when that happens
@@ -811,8 +821,10 @@ function LSL_GetNextTrack_Callback(handle, body)
 		current_track_title = args[4];
 		current_track_duration = Number(args[6]);
 		current_track_vol = DEF_VOL;
+		current_playlist = args[10];
 		if (args.length > 8)
 			current_track_vol = Number(args[8]);
+		
 		current_track_end_time = current_track_start_time + current_track_duration;
 		
 		console.log("current track dur = " + current_track_duration +
@@ -1173,7 +1185,8 @@ function SC_GetOembedURL_Callback(id, jsonstr)
 	
 	if (page_type == "player")
 	{
-		document.getElementById("titlespan").innerHTML = Sanitize(track_obj.title);//ReplaceAll(track_obj.title, "&", "&amp;");//track_obj.title;
+		document.getElementById("titlespan").innerHTML = Sanitize(track_obj.title);
+		document.getElementById("playlistspan").innerHTML = Sanitize(playlist_list[current_playlist]);
 		
 		if (oembedResult.thumbnail_url.includes("placeholder"))
 		{
@@ -1501,7 +1514,8 @@ function YTPlayerReady(event)
 	{
 		main_player_widget = event.target;
 		track_swap_status = true;
-		document.getElementById("titlespan").innerHTML = Sanitize(track_obj.title);//ReplaceAll(track_obj.title, "&", "&amp;");//track_obj.title;
+		document.getElementById("titlespan").innerHTML = Sanitize(track_obj.title);
+		document.getElementById("playlistspan").innerHTML = Sanitize(playlist_list[current_playlist]);
 		var icon = document.getElementById("icon");
 		icon.src = "https://img.youtube.com/vi/" + ytid + "/0.jpg"
 		icon.style.height = '360px';
@@ -1518,7 +1532,7 @@ function YTPlayerReady(event)
 		}
 		else
 		{
-			setTimeout(function() { SetPlayerState("play", false);/*event.target.playVideo();*/ }, time_dif * 1000);
+			setTimeout(function() { SetPlayerState("play", false); }, time_dif * 1000);
 		}
 	}
 	else
